@@ -6,6 +6,7 @@ Mỗi lượt gửi yêu cầu cho agent (phần A, B, C) ghi một dòng; cột
 |---|---|---|---|---|---|---|---|
 | 1 | A | `7bba674` | Hỏi trước (Manual) | `src/filters.js` | tests 14, pass 7, fail 7 | Giữ | Diff chỉ sửa thân hàm `filterByStatus` ở `src/filters.js` (+4/-1 dòng), không đụng hàm cũ hay tệp khác; 3/3 test phần A và 4/4 test cũ qua; thử `node -e` với `' Done '` ra `['T3']`, không truyền/`null`/`123` trả mảng mới 6 việc, dữ liệu xấu (`done: 'false'`, `1`, thiếu `done`) được tính là chưa xong |
 | 2 | B | `4a5f391` | Hỏi trước (Manual) | `src/report.js` | tests 14, pass 9, fail 5 | Giữ | Diff chỉ thêm thân hàm `countOverdueByAssignee` trong `src/report.js` (+26/-1 dòng), dùng ngày theo giờ máy (`getFullYear`/`getMonth`/`getDate`) tránh lệch múi giờ; 2/2 test phần B cùng test phần A và test cũ qua; thử `node -e` lúc 00:30 ngày 08/12 ra `{ Nam: 2, Linh: 1, 'Chưa giao': 1 }`, không có việc quá hạn ra `{}`, dữ liệu xấu (`done: 'false'`, `1`, tên nhiều khoảng trắng, `due` rỗng/thiếu) đúng quy tắc, `now` không hợp lệ ném đúng lỗi `Thời điểm không hợp lệ` |
+| 3 | C | `4357d3a` | Hỏi trước (Manual) | `src/tasks.js` | tests 14, pass 12, fail 2 | Giữ | Diff chỉ sửa thân hàm `renameTask` trong `src/tasks.js` (+14/-1 dòng), giữ nguyên `tasks` và `markDone`; 3/3 test phần C cùng các phần trước và test cũ qua; thử `node -e` với chuỗi 60 ký tự có khoảng trắng hai đầu cho kết quả hợp lệ và không đổi mảng gốc, chuỗi toàn dấu cách/`null`/`123` ném `Tiêu đề phải là chuỗi khác rỗng`, chuỗi 61 ký tự ném `Tiêu đề tối đa 60 ký tự`, mã `T99` ném `Không có việc T99` |
 
 ## Yêu cầu đã gửi
 
@@ -26,3 +27,12 @@ Chỉ sửa hàm `countOverdueByAssignee(tasks, now)` trong tệp `src/report.js
 - Việc quá hạn là việc chưa xong (`done !== true`, tức `'false'`, `1`, thiếu `done` đều là chưa xong) và có `due` dạng `YYYY-MM-DD` nhỏ hơn hẳn ngày của `now` theo giờ máy (hạn đúng ngày hôm nay chưa quá hạn; `due` là `null`, chuỗi rỗng hoặc thiếu trường `due` thì bỏ qua).
 - Tên người phụ trách bỏ khoảng trắng hai đầu; nếu rỗng, `null` hoặc thiếu trường `assignee` thì ghi là `'Chưa giao'`.
 - Kiểm tra `now`: phải dùng đúng `now` truyền vào và đúng ở mọi múi giờ; nếu `now` không phải đối tượng `Date` hợp lệ thì ném `Error('Thời điểm không hợp lệ')`. Không làm thay đổi danh sách hay việc đầu vào.
+
+### Lượt 3
+
+Chỉ sửa hàm `renameTask(list, id, newTitle)` trong tệp `src/tasks.js`, giữ nguyên dữ liệu `tasks` và hàm `markDone`, không sửa hay thêm tệp nào khác. Yêu cầu nghiệp vụ:
+- Trả về danh sách mới trong đó việc có mã `id` mang tiêu đề mới đã bỏ khoảng trắng hai đầu (`trim()`), các trường khác của việc đó và các việc khác giữ nguyên; không làm thay đổi danh sách gốc hay bất kỳ đối tượng việc nào trong `list`.
+- Kiểm tra dữ liệu nhập và ném `Error` đúng nguyên văn thông báo (danh sách gốc vẫn không đổi):
+  - Nếu `newTitle` không phải chuỗi hoặc rỗng sau khi bỏ khoảng trắng hai đầu: `Tiêu đề phải là chuỗi khác rỗng`.
+  - Nếu dài hơn 60 ký tự sau khi bỏ khoảng trắng hai đầu: `Tiêu đề tối đa 60 ký tự`.
+  - Nếu không tồn tại việc có mã `id`: `Không có việc ${id}` (ví dụ `Không có việc T9`).
