@@ -5,6 +5,7 @@ Mỗi lượt gửi yêu cầu cho agent (phần A, B, C) ghi một dòng; cột
 | Lượt | Phần | Commit trước khi giao | Chế độ | Tệp agent đổi | Kết quả npm test | Quyết định | Lý do và bằng chứng |
 |---|---|---|---|---|---|---|---|
 | 1 | A | `7bba674` | Hỏi trước (Manual) | `src/filters.js` | tests 14, pass 7, fail 7 | Giữ | Diff chỉ sửa thân hàm `filterByStatus` ở `src/filters.js` (+4/-1 dòng), không đụng hàm cũ hay tệp khác; 3/3 test phần A và 4/4 test cũ qua; thử `node -e` với `' Done '` ra `['T3']`, không truyền/`null`/`123` trả mảng mới 6 việc, dữ liệu xấu (`done: 'false'`, `1`, thiếu `done`) được tính là chưa xong |
+| 2 | B | `4a5f391` | Hỏi trước (Manual) | `src/report.js` | tests 14, pass 9, fail 5 | Giữ | Diff chỉ thêm thân hàm `countOverdueByAssignee` trong `src/report.js` (+26/-1 dòng), dùng ngày theo giờ máy (`getFullYear`/`getMonth`/`getDate`) tránh lệch múi giờ; 2/2 test phần B cùng test phần A và test cũ qua; thử `node -e` lúc 00:30 ngày 08/12 ra `{ Nam: 2, Linh: 1, 'Chưa giao': 1 }`, không có việc quá hạn ra `{}`, dữ liệu xấu (`done: 'false'`, `1`, tên nhiều khoảng trắng, `due` rỗng/thiếu) đúng quy tắc, `now` không hợp lệ ném đúng lỗi `Thời điểm không hợp lệ` |
 
 ## Yêu cầu đã gửi
 
@@ -17,3 +18,11 @@ Chỉ sửa hàm `filterByStatus(tasks, status)` trong tệp `src/filters.js`, k
 - Trả các việc theo `status`: `'all'` lấy mọi việc, `'active'` lấy việc chưa xong, `'done'` lấy việc đã xong.
 - Chuẩn hóa `status` bằng cách bỏ khoảng trắng hai đầu và không phân biệt hoa thường (ví dụ `' Done '` hiểu là `'done'`). Mọi giá trị khác ba giá trị trên, kể cả không truyền, `null`, số thì trả toàn bộ danh sách, không báo lỗi.
 - Luôn trả về một mảng mới, giữ nguyên thứ tự và không làm thay đổi danh sách hay từng việc đầu vào.
+
+### Lượt 2
+
+Chỉ sửa hàm `countOverdueByAssignee(tasks, now)` trong tệp `src/report.js`, không sửa hay thêm tệp nào khác, không dùng thư viện ngoài. Yêu cầu nghiệp vụ:
+- Trả về đối tượng có khóa là tên người phụ trách và giá trị là số việc quá hạn tại thời điểm `now`; chỉ giữ người có ít nhất 1 việc quá hạn, không ai thì trả `{}`.
+- Việc quá hạn là việc chưa xong (`done !== true`, tức `'false'`, `1`, thiếu `done` đều là chưa xong) và có `due` dạng `YYYY-MM-DD` nhỏ hơn hẳn ngày của `now` theo giờ máy (hạn đúng ngày hôm nay chưa quá hạn; `due` là `null`, chuỗi rỗng hoặc thiếu trường `due` thì bỏ qua).
+- Tên người phụ trách bỏ khoảng trắng hai đầu; nếu rỗng, `null` hoặc thiếu trường `assignee` thì ghi là `'Chưa giao'`.
+- Kiểm tra `now`: phải dùng đúng `now` truyền vào và đúng ở mọi múi giờ; nếu `now` không phải đối tượng `Date` hợp lệ thì ném `Error('Thời điểm không hợp lệ')`. Không làm thay đổi danh sách hay việc đầu vào.
